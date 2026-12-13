@@ -19,9 +19,10 @@ export const plans = {
   completo: {
     name: "Plano Completo",
     title: "Atlas Visual de Mapas Astrais + 5 Bônus",
-    price: "29,90",
-    value: 29.9,
-    checkoutUrl: "https://pay.wiapy.com/NeGuJJW8t6c8",
+    price: "27,90",
+    value: 27.9,
+    checkoutUrl: "https://pay.wiapy.com/lW2uUlPuGpf1",
+    contentId: "atlas-completo",
     trackingName: "Atlas Visual de Mapas Astrais - Plano Completo",
     features: [
       "120 fichas A4 em PDF",
@@ -40,9 +41,10 @@ export const plans = {
   essencial: {
     name: "Plano Essencial",
     title: "O Atlas Visual por dentro",
-    price: "19,90",
-    value: 19.9,
-    checkoutUrl: "https://pay.wiapy.com/Xd4Fr3tTcHkq",
+    price: "17,90",
+    value: 17.9,
+    checkoutUrl: "https://pay.wiapy.com/8-AITthlsMA",
+    contentId: "atlas-essencial",
     trackingName: "Atlas Visual de Mapas Astrais - Plano Essencial",
     features: [
       "120 fichas visuais",
@@ -267,11 +269,20 @@ export const testimonials = [
 ];
 
 export const accessSteps = [
-  { title: "Escolha seu acesso", text: "Confira os dois planos e os materiais incluídos em cada um." },
+  {
+    title: "Escolha seu acesso",
+    text: "Confira os dois planos e os materiais incluídos em cada um.",
+  },
   { title: "Finalize sua compra", text: "Faça o pagamento único pelo checkout do Atlas Visual." },
-  { title: "Receba seus arquivos", text: "Após a confirmação, siga as instruções de entrega enviadas pela plataforma." },
+  {
+    title: "Receba seus arquivos",
+    text: "Após a confirmação, siga as instruções de entrega enviadas pela plataforma.",
+  },
   { title: "Abra o atlas", text: "Acesse as fichas em PDF pelo celular, tablet ou computador." },
-  { title: "Estude com um roteiro", text: "Comece pelos fundamentos e use os bônus para revisar e praticar." },
+  {
+    title: "Estude com um roteiro",
+    text: "Comece pelos fundamentos e use os bônus para revisar e praticar.",
+  },
 ];
 
 export const faqs = [

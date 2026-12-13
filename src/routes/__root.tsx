@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { META_PIXEL_NOSCRIPT_SRC, trackerSnippet } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
@@ -90,20 +91,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
-      },
       {
         rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
-    // Rastreamento de anúncios (GV Ads + pixel), o mesmo do site antigo.
-    scripts: [{ src: "https://gvads.com.br/gv.js?c=5a5fdaa074fd808f&pixel=1", defer: true }],
+    // Pixel e GV só depois que a página aparece, para não competir com a capa no 3G.
+    scripts: [
+      {
+        children: trackerSnippet("https://gvads.com.br/gv.js?c=5a5fdaa074fd808f&pixel=1"),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -118,6 +117,9 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <noscript>
+          <img alt="" height="1" width="1" style={{ display: "none" }} src={META_PIXEL_NOSCRIPT_SRC} />
+        </noscript>
         {children}
         <Scripts />
       </body>

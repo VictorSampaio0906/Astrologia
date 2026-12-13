@@ -84,20 +84,3 @@ export function installAdOriginForwarding(): () => void {
   };
 }
 
-/** Meta pixel InitiateCheckout, fired only by the "Comprar" buttons. */
-export function trackInitiateCheckout(value: number, name: string): void {
-  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-  if (typeof fbq !== "function") return;
-  let eventID: string;
-  try {
-    eventID = crypto.randomUUID();
-  } catch {
-    eventID = `ic-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }
-  fbq(
-    "track",
-    "InitiateCheckout",
-    { value, currency: "BRL", content_name: name },
-    { eventID },
-  );
-}

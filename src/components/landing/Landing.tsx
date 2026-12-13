@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   CreditCard,
   FileText,
   Mail,
@@ -11,14 +12,8 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { installAdOriginForwarding, trackInitiateCheckout } from "@/lib/ad-origin";
+import { installAdOriginForwarding } from "@/lib/ad-origin";
+import { trackInitiateCheckout, trackViewContent } from "@/lib/meta-pixel";
 import {
   accessSteps,
   audience,
@@ -44,14 +39,12 @@ const ctaBase =
 function OfferCta({
   children,
   className,
-  glow = false,
 }: {
   children: ReactNode;
   className?: string | undefined;
-  glow?: boolean;
 }) {
   return (
-    <a href={OFFER} className={cn(ctaBase, "btn-gold", glow && "btn-glow", className)}>
+    <a href={OFFER} className={cn(ctaBase, "btn-gold", className)}>
       {children}
       <ArrowRight className="size-5 shrink-0" aria-hidden />
     </a>
@@ -72,7 +65,13 @@ function BuyButton({
       href={plan.checkoutUrl}
       data-ic-value={plan.value.toFixed(2)}
       data-ic-name={plan.trackingName}
-      onClick={() => trackInitiateCheckout(plan.value, plan.trackingName)}
+      onClick={() =>
+        trackInitiateCheckout({
+          id: plan.contentId,
+          name: plan.trackingName,
+          value: plan.value,
+        })
+      }
       className={cn(ctaBase, "w-full", className)}
     >
       {children}
@@ -171,7 +170,7 @@ function Stars() {
 
 function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-night-border bg-night/90 text-night-foreground backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-night-border bg-night text-night-foreground">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <a href="#topo" className="min-w-0 truncate font-display text-xl font-semibold sm:text-2xl">
           Atlas Visual <span className="text-gold">de Mapas Astrais</span>
@@ -219,7 +218,7 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <OfferCta glow className="w-full sm:w-auto">
+            <OfferCta className="w-full sm:w-auto">
               Quero meu Atlas Visual
             </OfferCta>
             <a
@@ -244,8 +243,8 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
           alt="Atlas Visual de Mapas Astrais com quatro fichas de exemplo"
           width={1280}
           height={853}
-          fetchPriority="high"
-          className="mx-auto w-full max-w-xl lg:max-w-none lg:scale-110"
+          decoding="async"
+          className="mx-auto w-full max-w-xl lg:max-w-none"
         />
       </div>
 
@@ -268,9 +267,55 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
   );
 }
 
+function SheetLightbox({
+  sheet,
+  onClose,
+}: {
+  sheet: { title: string; src: string } | undefined;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (sheet && !dialog.open) dialog.showModal();
+    if (!sheet && dialog.open) dialog.close();
+  }, [sheet]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="sheet-lightbox"
+      aria-label={sheet?.title ?? "Ficha ampliada"}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {sheet ? (
+        <>
+          <p className="pr-8 font-display text-xl">{sheet.title}</p>
+          <img
+            src={sheet.src}
+            alt={`Ficha: ${sheet.title}`}
+            width={720}
+            height={1018}
+            decoding="async"
+            className="mt-3 w-full rounded-lg"
+          />
+          <button type="button" className="mt-3 text-sm font-semibold underline" onClick={onClose}>
+            Fechar
+          </button>
+        </>
+      ) : null}
+    </dialog>
+  );
+}
+
 function Problem() {
   return (
-    <section className="px-5 py-16 sm:py-24">
+    <section className="cv-auto px-5 py-16 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <Eyebrow>Soa familiar?</Eyebrow>
@@ -318,10 +363,12 @@ function Problem() {
 
 function Samples() {
   const [open, setOpen] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const current = open === null ? undefined : sheets[open];
+  const visibleSheets = showAll ? sheets : sheets.slice(0, 3);
 
   return (
-    <section id="amostras" className="bg-secondary py-16 sm:py-24">
+    <section id="amostras" className="cv-auto bg-secondary py-16 sm:py-24">
       <div className="px-5">
         <SectionHeading
           eyebrow="Prévia do Atlas"
@@ -333,8 +380,9 @@ function Samples() {
       <ul
         className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:gap-6 lg:px-[max(1.25rem,calc((100vw-72rem)/2))]"
         aria-label="Fichas de exemplo"
+        onScroll={() => setShowAll(true)}
       >
-        {sheets.map((sheet, index) => (
+        {visibleSheets.map((sheet, index) => (
           <li key={sheet.src} className="w-56 shrink-0 snap-start sm:w-64">
             <button
               type="button"
@@ -347,6 +395,8 @@ function Samples() {
                 width={900}
                 height={1272}
                 loading="lazy"
+                decoding="async"
+                fetchPriority="low"
                 className="aspect-[900/1272] w-full object-cover"
               />
             </button>
@@ -362,28 +412,14 @@ function Samples() {
         <OfferCta className="w-full sm:w-auto">Quero as 120 fichas</OfferCta>
       </div>
 
-      <Dialog open={open !== null} onOpenChange={(next) => (next ? undefined : setOpen(null))}>
-        <DialogContent className="max-h-[92vh] w-[min(94vw,40rem)] max-w-none overflow-y-auto p-3">
-          <DialogTitle className="pr-8 font-display text-xl">{current?.title}</DialogTitle>
-          <DialogDescription className="sr-only">Ficha de exemplo ampliada</DialogDescription>
-          {current ? (
-            <img
-              src={current.src}
-              alt={`Ficha: ${current.title}`}
-              width={900}
-              height={1272}
-              className="w-full rounded-lg"
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <SheetLightbox sheet={current} onClose={() => setOpen(null)} />
     </section>
   );
 }
 
 function Modules() {
   return (
-    <section id="modulos" className="px-5 py-16 sm:py-24">
+    <section id="modulos" className="cv-auto px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Conteúdo completo"
@@ -416,29 +452,23 @@ function Modules() {
           ))}
         </ol>
 
-        <Accordion type="single" collapsible className="mx-auto mt-8 max-w-4xl">
-          <AccordionItem
-            value="temas"
-            className="rounded-2xl border border-border bg-card px-6 shadow-card"
-          >
-            <AccordionTrigger className="py-5 text-base font-semibold">
-              Ver os 24 temas do roteiro de estudo
-            </AccordionTrigger>
-            <AccordionContent>
-              <ul className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-                {topics.map((topic) => (
-                  <CheckItem key={topic}>{topic}</CheckItem>
-                ))}
-              </ul>
-              <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-                Coleção organizada a partir de conceitos da astrologia ocidental tradicional e
-                moderna. Referências históricas e técnicas para consulta: Tetrabiblos, de Cláudio
-                Ptolomeu; Christian Astrology, de William Lilly; documentação Swiss Ephemeris e
-                materiais técnicos da Astrodienst sobre sistemas de casas.
-              </p>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <details className="group mx-auto mt-8 max-w-4xl rounded-2xl border border-border bg-card px-6 shadow-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
+            Ver os 24 temas do roteiro de estudo
+            <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <ul className="grid gap-x-8 gap-y-3 pb-2 text-sm sm:grid-cols-2">
+            {topics.map((topic) => (
+              <CheckItem key={topic}>{topic}</CheckItem>
+            ))}
+          </ul>
+          <p className="mt-6 pb-5 text-xs leading-relaxed text-muted-foreground">
+            Coleção organizada a partir de conceitos da astrologia ocidental tradicional e moderna.
+            Referências históricas e técnicas para consulta: Tetrabiblos, de Cláudio Ptolomeu;
+            Christian Astrology, de William Lilly; documentação Swiss Ephemeris e materiais
+            técnicos da Astrodienst sobre sistemas de casas.
+          </p>
+        </details>
       </div>
     </section>
   );
@@ -446,7 +476,7 @@ function Modules() {
 
 function Audience() {
   return (
-    <section className="bg-secondary px-5 py-16 sm:py-24">
+    <section className="cv-auto bg-secondary px-5 py-16 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <img
           src={images.apresentacao}
@@ -454,6 +484,8 @@ function Audience() {
           width={1280}
           height={948}
           loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           className="w-full rounded-3xl shadow-card"
         />
         <div>
@@ -475,7 +507,7 @@ function Audience() {
 
 function Bonuses() {
   return (
-    <section id="bonus" className="px-5 py-16 sm:py-24">
+    <section id="bonus" className="cv-auto px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="5 bônus no Plano Completo"
@@ -494,6 +526,8 @@ function Bonuses() {
                 width={800}
                 height={743}
                 loading="lazy"
+                decoding="async"
+                fetchPriority="low"
                 className="aspect-[800/743] w-full object-cover"
               />
               <div className="flex flex-1 flex-col p-6">
@@ -516,7 +550,7 @@ function Bonuses() {
 
 function Testimonials() {
   return (
-    <section className="bg-secondary px-5 py-16 sm:py-24">
+    <section className="cv-auto bg-secondary px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Depoimentos"
@@ -553,7 +587,7 @@ function Testimonials() {
 function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) {
   const { completo, essencial } = plans;
   return (
-    <section id="plano-pro" ref={offerRef} className="bg-hero px-5 py-16 text-night-foreground sm:py-24">
+    <section id="plano-pro" ref={offerRef} className="cv-auto bg-hero px-5 py-16 text-night-foreground sm:py-24">
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           onDark
@@ -582,6 +616,7 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
                 width={1280}
                 height={853}
                 loading="lazy"
+                decoding="async"
                 className="w-28 shrink-0 sm:w-40"
               />
             </div>
@@ -603,7 +638,7 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
               ))}
             </ul>
 
-            <BuyButton plan={completo} className="btn-gold btn-glow mt-8 text-lg">
+            <BuyButton plan={completo} className="btn-gold mt-8 text-lg">
               Quero o Atlas completo + 5 bônus
             </BuyButton>
             <TrustRow className="mt-5 justify-center text-muted-foreground" />
@@ -644,6 +679,7 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
                 width={133}
                 height={129}
                 loading="lazy"
+                decoding="async"
                 className="w-20 shrink-0"
               />
               <div className="min-w-0">
@@ -664,7 +700,7 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
 
 function AccessSteps() {
   return (
-    <section className="px-5 py-16 sm:py-24">
+    <section className="cv-auto px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Acesso simples"
@@ -691,26 +727,26 @@ function AccessSteps() {
 
 function Faq() {
   return (
-    <section id="duvidas" className="bg-secondary px-5 py-16 sm:py-24">
+    <section id="duvidas" className="cv-auto bg-secondary px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
         <SectionHeading
           eyebrow="Perguntas frequentes"
           title="Tire suas dúvidas antes de começar"
         />
-        <Accordion type="single" collapsible className="mt-10 space-y-3">
+        <div className="mt-10 space-y-3">
           {faqs.map((faq) => (
-            <AccordionItem
+            <details
               key={faq.q}
-              value={faq.q}
-              className="rounded-2xl border border-border bg-card px-5"
+              className="group rounded-2xl border border-border bg-card px-5"
             >
-              <AccordionTrigger className="py-5 text-base font-semibold">{faq.q}</AccordionTrigger>
-              <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                {faq.a}
-              </AccordionContent>
-            </AccordionItem>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                {faq.q}
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </section>
   );
@@ -718,7 +754,7 @@ function Faq() {
 
 function FinalCta() {
   return (
-    <section className="bg-night-gradient px-5 py-16 text-center text-night-foreground sm:py-24">
+    <section className="cv-auto bg-night-gradient px-5 py-16 text-center text-night-foreground sm:py-24">
       <div className="mx-auto max-w-3xl">
         <h2 className="font-display text-4xl font-semibold leading-[1.08] text-balance sm:text-6xl">
           Seu próximo mapa natal pode ser lido com um <span className="text-gold">roteiro</span>,
@@ -728,7 +764,7 @@ function FinalCta() {
           120 fichas visuais, 10 módulos, Método de Leitura em 6 Passos e 5 bônus por R${" "}
           {plans.completo.price} em pagamento único.
         </p>
-        <OfferCta glow className="mt-8 w-full sm:w-auto">
+        <OfferCta className="mt-8 w-full sm:w-auto">
           Quero meu Atlas Visual
         </OfferCta>
         <TrustRow className="mt-6 justify-center text-night-muted" />
@@ -778,7 +814,7 @@ function StickyBuyBar({ visible }: { visible: boolean }) {
       data-testid="sticky-buy-bar"
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-night-border bg-night/95 px-4 py-3 text-night-foreground backdrop-blur-md transition-transform duration-300 lg:hidden",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-night-border bg-night px-4 py-3 text-night-foreground transition-transform duration-300 lg:hidden",
         visible ? "translate-y-0" : "translate-y-full",
       )}
     >
@@ -808,6 +844,14 @@ export function Landing() {
   const [offerVisible, setOfferVisible] = useState(false);
 
   useEffect(() => installAdOriginForwarding(), []);
+
+  useEffect(() => {
+    trackViewContent({
+      id: plans.completo.contentId,
+      name: plans.completo.trackingName,
+      value: plans.completo.value,
+    });
+  }, []);
 
   useEffect(() => {
     const hero = heroRef.current;
