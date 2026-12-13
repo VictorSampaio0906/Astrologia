@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Page copy, prices, checkout links and image lists live in `src/lib/atlas-content.ts`; components only render them. Why: one place to change an offer.
+- Images are CDN assets referenced through `src/assets/*.asset.json` pointers and loaded by name in `atlas-content.ts`. Why: keeps media out of the repo.
+- Every checkout link renders through `BuyButton` (`src/components/landing/Landing.tsx`), which fires the pixel InitiateCheckout and carries `data-ic-*`. Why: ad tracking must match on every buy button.
+- The GV Ads script in `__root.tsx` and `installAdOriginForwarding` (`src/lib/ad-origin.ts`) carry ad origin to the checkout; keep both when changing the page. Why: campaigns depend on them.
+- No timers, countdowns, invented prices or scarcity claims; conversion copy states only what the offer really includes. Why: honest sales page.

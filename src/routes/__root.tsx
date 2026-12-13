@@ -81,22 +81,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Atlas Visual de Mapas Astrais" },
+      { name: "description", content: "120 fichas visuais, 10 módulos e um Método de Leitura em 6 Passos para estudar e interpretar mapas natais com clareza." },
+      { name: "author", content: "Atlas Visual de Mapas Astrais" },
+      { property: "og:title", content: "Atlas Visual de Mapas Astrais" },
+      { property: "og:description", content: "120 fichas visuais, 10 módulos e um Método de Leitura em 6 Passos para estudar e interpretar mapas natais com clareza." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    // Rastreamento de anúncios (GV Ads + pixel), o mesmo do site antigo.
+    scripts: [{ src: "https://gvads.com.br/gv.js?c=5a5fdaa074fd808f&pixel=1", defer: true }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -106,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
