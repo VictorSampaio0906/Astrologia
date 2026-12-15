@@ -8,7 +8,6 @@ import {
   Mail,
   ShieldCheck,
   Smartphone,
-  Star,
   X,
 } from "lucide-react";
 
@@ -25,7 +24,7 @@ import {
   pains,
   plans,
   sheets,
-  testimonials,
+  proofShots,
   topics,
   type Plan,
 } from "@/lib/atlas-content";
@@ -55,10 +54,12 @@ function BuyButton({
   plan,
   children,
   className,
+  highlighted = false,
 }: {
   plan: Plan;
   children: ReactNode;
   className?: string | undefined;
+  highlighted?: boolean;
 }) {
   return (
     <a
@@ -72,9 +73,14 @@ function BuyButton({
           value: plan.value,
         })
       }
-      className={cn(ctaBase, "w-full", className)}
+      className={cn(ctaBase, "relative w-full overflow-hidden", className)}
     >
-      {children}
+      {highlighted ? <span className="offer-shine" aria-hidden /> : null}
+      <span className="relative">{children}</span>
+      <ArrowRight
+        className={cn("relative size-5 shrink-0", highlighted && "offer-nudge")}
+        aria-hidden
+      />
     </a>
   );
 }
@@ -158,45 +164,42 @@ function TrustRow({ className }: { className?: string | undefined }) {
   );
 }
 
-function Stars() {
+function OfferSpark() {
   return (
-    <span className="flex gap-0.5 text-gold" role="img" aria-label="5 de 5 estrelas">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star key={i} className="size-4 fill-current" aria-hidden />
-      ))}
+    <svg className="offer-spark size-3.5 shrink-0" viewBox="0 0 16 16" aria-hidden>
+      <path fill="currentColor" d="M8 .6 9.1 6.2 14.6 8 9.1 9.8 8 15.4 6.9 9.8 1.4 8 6.9 6.2Z" />
+    </svg>
+  );
+}
+
+function OfferCheck({ delay = 0, onDark = false }: { delay?: number; onDark?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full",
+        onDark ? "bg-gold text-gold-foreground" : "bg-primary text-primary-foreground",
+      )}
+    >
+      <svg className="offer-check size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden>
+        <path
+          d="M3.5 8.5 6.5 11.5 12.5 4.5"
+          pathLength="1"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ animationDelay: `${delay}ms` }}
+        />
+      </svg>
     </span>
   );
 }
 
+const completoHighlights = ["120 fichas visuais", "10 módulos", "5 bônus inclusos"] as const;
+
 function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-night-border bg-night text-night-foreground">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <a href="#topo" className="min-w-0 truncate font-display text-xl font-semibold sm:text-2xl">
-          Atlas Visual <span className="text-gold">de Mapas Astrais</span>
-        </a>
-        <nav className="hidden items-center gap-7 text-sm text-night-muted lg:flex">
-          <a href="#amostras" className="hover:text-night-foreground">
-            Fichas
-          </a>
-          <a href="#modulos" className="hover:text-night-foreground">
-            Módulos
-          </a>
-          <a href="#bonus" className="hover:text-night-foreground">
-            Bônus
-          </a>
-          <a href="#duvidas" className="hover:text-night-foreground">
-            Dúvidas
-          </a>
-        </nav>
-        <a
-          href={OFFER}
-          className="btn-gold shrink-0 rounded-full px-4 py-2 text-sm font-bold sm:px-5 sm:py-2.5"
-        >
-          Quero o Atlas
-        </a>
-      </div>
-    </header>
+    <header className="sticky top-0 z-40 border-b border-night-border bg-night text-night-foreground"></header>
   );
 }
 
@@ -205,12 +208,19 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
     <section id="topo" ref={heroRef} className="bg-hero text-night-foreground">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24 lg:pt-16">
         <div className="text-center lg:text-left">
-          <Eyebrow onDark>120 fichas visuais de Astrologia Natal</Eyebrow>
-          <h1 className="mt-4 font-display text-[2.6rem] font-semibold leading-[1.04] text-balance sm:text-6xl">
-            Aprenda a interpretar mapas natais com{" "}
-            <em className="text-gold not-italic">120 fichas visuais</em> e um método claro de 6
-            passos
+          <h1 className="m-4 font-display text-[2.1rem] font-semibold leading-[1.04] text-balance sm:text-2xl">
+            Veja nas fichas como{" "}
+            <em className="text-gold not-italic">planeta, signo, casa e aspectos</em> viram uma
+            leitura.
           </h1>
+          <img
+            src={images.capa}
+            alt="Fichas do Atlas Visual de Mapas Astrais em leque"
+            width={840}
+            height={512}
+            decoding="async"
+            className="mx-auto w-full max-w-xl lg:max-w-none"
+          />
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-night-muted sm:text-lg lg:mx-0">
             Chega de estudar signos, planetas, casas e aspectos de forma isolada. Organize sua
             leitura com diagramas, exemplos e roteiros visuais que mostram o que observar, como
@@ -218,9 +228,7 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <OfferCta className="w-full sm:w-auto">
-              Quero meu Atlas Visual
-            </OfferCta>
+            <OfferCta className="w-full sm:w-auto">Quero meu Atlas Visual</OfferCta>
             <a
               href="#amostras"
               className={cn(
@@ -232,20 +240,12 @@ function Hero({ heroRef }: { heroRef: React.RefObject<HTMLElement | null> }) {
             </a>
           </div>
           <p className="mt-4 text-sm text-night-muted">
-            A partir de <strong className="text-night-foreground">R$ {plans.essencial.price}</strong>{" "}
-            · PDF para celular, tablet ou computador
+            A partir de{" "}
+            <strong className="text-night-foreground">R$ {plans.essencial.price}</strong> · Material
+            digital para celular, tablet ou computador
           </p>
           <TrustRow className="mt-5 justify-center text-night-muted lg:justify-start" />
         </div>
-
-        <img
-          src={images.capa}
-          alt="Atlas Visual de Mapas Astrais com quatro fichas de exemplo"
-          width={1280}
-          height={853}
-          decoding="async"
-          className="mx-auto w-full max-w-xl lg:max-w-none"
-        />
       </div>
 
       <div className="border-t border-night-border">
@@ -319,8 +319,8 @@ function Problem() {
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <Eyebrow>Soa familiar?</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl font-semibold leading-[1.08] text-balance sm:text-5xl">
-            Você conhece os significados, mas trava na hora de juntar tudo
+          <h2 className="mt-3 font-display text-center text-4xl font-semibold leading-[1.08] text-balance sm:text-5xl">
+            Você trava na hora de juntar tudo?
           </h2>
           <ul className="mt-8 space-y-4">
             {pains.map((pain) => (
@@ -361,11 +361,61 @@ function Problem() {
   );
 }
 
+function SheetRow({
+  items,
+  reverse = false,
+  onOpen,
+}: {
+  items: typeof sheets;
+  reverse?: boolean;
+  onOpen: (sheet: (typeof sheets)[number]) => void;
+}) {
+  return (
+    <div className="marquee-viewport overflow-hidden">
+      <ul
+        className={cn("flex w-max", reverse ? "marquee-right" : "marquee-left")}
+        aria-label={
+          reverse ? "Fichas de exemplo, faixa inferior" : "Fichas de exemplo, faixa superior"
+        }
+      >
+        {[0, 1].map((copy) => (
+          <li
+            key={copy}
+            className={cn("flex shrink-0 gap-4 pr-4", copy === 1 && "marquee-clone")}
+            aria-hidden={copy === 1}
+          >
+            {items.map((sheet) => (
+              <div key={sheet.src} className="w-52 shrink-0 sm:w-60">
+                <button
+                  type="button"
+                  onClick={() => onOpen(sheet)}
+                  tabIndex={copy === 1 ? -1 : 0}
+                  className="block w-full overflow-hidden rounded-xl shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <img
+                    src={sheet.src}
+                    alt={`Ficha: ${sheet.title}`}
+                    width={900}
+                    height={1272}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    className="aspect-[900/1272] w-full object-cover"
+                  />
+                </button>
+              </div>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Samples() {
-  const [open, setOpen] = useState<number | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const current = open === null ? undefined : sheets[open];
-  const visibleSheets = showAll ? sheets : sheets.slice(0, 3);
+  const [open, setOpen] = useState<(typeof sheets)[number] | null>(null);
+  const topRow = sheets.filter((_, index) => index % 2 === 0);
+  const bottomRow = sheets.filter((_, index) => index % 2 === 1);
 
   return (
     <section id="amostras" className="cv-auto bg-secondary py-16 sm:py-24">
@@ -373,46 +423,19 @@ function Samples() {
         <SectionHeading
           eyebrow="Prévia do Atlas"
           title="Veja como os 120 mapas visuais organizam o estudo da Astrologia"
-          sub="Explicações visuais, comparações, exemplos e checklists. Cada ficha aborda um tema para que você estude por etapas e revise quando precisar."
+          sub="Explicações 100% visuais. Cada ficha aborda um tema para que você estude por etapas e revise quando precisar."
         />
       </div>
 
-      <ul
-        className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:gap-6 lg:px-[max(1.25rem,calc((100vw-72rem)/2))]"
-        aria-label="Fichas de exemplo"
-        onScroll={() => setShowAll(true)}
-      >
-        {visibleSheets.map((sheet, index) => (
-          <li key={sheet.src} className="w-56 shrink-0 snap-start sm:w-64">
-            <button
-              type="button"
-              onClick={() => setOpen(index)}
-              className="block w-full overflow-hidden rounded-xl shadow-card transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <img
-                src={sheet.src}
-                alt={`Ficha: ${sheet.title}`}
-                width={900}
-                height={1272}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                className="aspect-[900/1272] w-full object-cover"
-              />
-            </button>
-            <p className="mt-3 text-sm font-medium leading-snug">{sheet.title}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 px-5 text-center text-sm text-muted-foreground">
-        Arraste para o lado e toque em uma ficha para ampliar.
-      </p>
-
+      <div className="mt-10 space-y-6">
+        <SheetRow items={topRow} onOpen={setOpen} />
+        <SheetRow items={bottomRow} reverse onOpen={setOpen} />
+      </div>
       <div className="mt-8 flex justify-center px-5">
         <OfferCta className="w-full sm:w-auto">Quero as 120 fichas</OfferCta>
       </div>
 
-      <SheetLightbox sheet={current} onClose={() => setOpen(null)} />
+      <SheetLightbox sheet={open ?? undefined} onClose={() => setOpen(null)} />
     </section>
   );
 }
@@ -465,8 +488,8 @@ function Modules() {
           <p className="mt-6 pb-5 text-xs leading-relaxed text-muted-foreground">
             Coleção organizada a partir de conceitos da astrologia ocidental tradicional e moderna.
             Referências históricas e técnicas para consulta: Tetrabiblos, de Cláudio Ptolomeu;
-            Christian Astrology, de William Lilly; documentação Swiss Ephemeris e materiais
-            técnicos da Astrodienst sobre sistemas de casas.
+            Christian Astrology, de William Lilly; documentação Swiss Ephemeris e materiais técnicos
+            da Astrodienst sobre sistemas de casas.
           </p>
         </details>
       </div>
@@ -480,9 +503,9 @@ function Audience() {
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <img
           src={images.apresentacao}
-          alt="Apresentação do Atlas Visual com exemplos de mapas mentais de Astrologia"
-          width={1280}
-          height={948}
+          alt="Atlas Visual de Mapas Astrais: fichas que organizam planeta, signo, casa e aspectos"
+          width={800}
+          height={450}
           loading="lazy"
           decoding="async"
           fetchPriority="low"
@@ -507,39 +530,54 @@ function Audience() {
 
 function Bonuses() {
   return (
-    <section id="bonus" className="cv-auto px-5 py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section id="bonus" className="cv-auto overflow-hidden py-16 sm:py-24">
+      <div className="px-5">
         <SectionHeading
           eyebrow="5 bônus no Plano Completo"
           title="Além das 120 fichas, receba 5 bônus para revisar, praticar e aplicar"
-          sub="Cada bônus resolve uma dificuldade diferente do estudo: lembrar conceitos, manter uma rotina, praticar, acompanhar a evolução e explicar interpretações com clareza."
+          sub="Inclusos no Plano Completo, junto com as 120 fichas."
         />
-        <ul className="mt-12 flex flex-wrap justify-center gap-5">
-          {bonuses.map((bonus, index) => (
+      </div>
+
+      <div className="marquee-viewport mt-10 overflow-hidden">
+        <ul className="marquee-slow flex w-max" aria-label="Bônus do Plano Completo">
+          {[0, 1].map((copy) => (
             <li
-              key={bonus.title}
-              className="flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]"
+              key={copy}
+              className={cn("flex shrink-0 gap-4 pr-4", copy === 1 && "marquee-clone")}
+              aria-hidden={copy === 1}
             >
-              <img
-                src={bonus.image}
-                alt={`Bônus ${bonus.title}`}
-                width={800}
-                height={743}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                className="aspect-[800/743] w-full object-cover"
-              />
-              <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lilac">
-                  Bônus {index + 1}
-                </p>
-                <h3 className="mt-1 font-display text-3xl font-semibold">{bonus.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{bonus.text}</p>
-                <p className="mt-4 border-t border-border pt-4 text-sm font-medium leading-relaxed">
-                  {bonus.benefit}
-                </p>
-              </div>
+              {bonuses.map((bonus, index) => (
+                <article key={bonus.title} className="w-64 shrink-0 sm:w-72">
+                  <div className="relative">
+                    <img
+                      src={bonus.image}
+                      alt=""
+                      width={640}
+                      height={640}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
+                      className="aspect-square w-full rounded-2xl object-cover shadow-card"
+                    />
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-foreground">
+                      <svg viewBox="0 0 16 16" className="size-3" aria-hidden>
+                        <path
+                          fill="currentColor"
+                          d="M8 .8 9.2 5.6 14 6.8 9.2 8 8 12.8 6.8 8 2 6.8 6.8 5.6Z"
+                        />
+                      </svg>
+                      Bônus {index + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-semibold leading-tight">
+                    {bonus.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-muted-foreground">
+                    {bonus.text}
+                  </p>
+                </article>
+              ))}
             </li>
           ))}
         </ul>
@@ -550,32 +588,35 @@ function Bonuses() {
 
 function Testimonials() {
   return (
-    <section className="cv-auto bg-secondary px-5 py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section className="cv-auto overflow-hidden bg-secondary py-16 sm:py-24">
+      <div className="px-5">
         <SectionHeading
           eyebrow="Depoimentos"
           title="Quem já estuda com o Atlas Visual"
-          sub="O que dizem estudantes e praticantes que usam as fichas para organizar os estudos e interpretar o mapa astral com mais facilidade."
         />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {testimonials.map((item) => (
+      </div>
+      <div className="marquee-viewport mt-10 overflow-hidden">
+        <ul className="marquee-proof flex w-max" aria-label="Depoimentos de quem comprou">
+          {[0, 1].map((copy) => (
             <li
-              key={item.name}
-              className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 shadow-card"
+              key={copy}
+              className={cn("flex shrink-0 items-start gap-3 pr-3", copy === 1 && "marquee-clone")}
+              aria-hidden={copy === 1}
             >
-              <div>
-                <Stars />
-                <blockquote className="mt-4 text-sm leading-relaxed">“{item.quote}”</blockquote>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {item.initials}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{item.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{item.role}</p>
-                </div>
-              </div>
+              {proofShots.map((src) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt="Depoimento de cliente no WhatsApp"
+                  width={420}
+                  height={912}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  draggable={false}
+                  className="pointer-events-none h-[32rem] w-auto rounded-2xl shadow-card"
+                />
+              ))}
             </li>
           ))}
         </ul>
@@ -587,7 +628,11 @@ function Testimonials() {
 function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) {
   const { completo, essencial } = plans;
   return (
-    <section id="plano-pro" ref={offerRef} className="cv-auto bg-hero px-5 py-16 text-night-foreground sm:py-24">
+    <section
+      id="plano-pro"
+      ref={offerRef}
+      className="cv-auto bg-hero px-5 py-16 text-night-foreground sm:py-24"
+    >
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           onDark
@@ -596,56 +641,73 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
           sub="Pagamento único, sem mensalidade. Você recebe os arquivos em PDF e estuda no seu ritmo."
         />
 
-        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <article className="relative rounded-3xl border-2 border-gold bg-card p-7 text-card-foreground shadow-card sm:p-9">
-            <span className="btn-gold absolute -top-4 left-7 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest">
-              Recomendado · mais completo
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
+          <article className="relative">
+            <span className="btn-gold absolute -top-4 left-6 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest">
+              <OfferSpark />
+              Recomendado
             </span>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lilac">
+            <div className="overflow-hidden rounded-3xl border border-gold/80 bg-night shadow-card">
+              <div className="offer-capa-glow flex justify-center px-6 pb-1 pt-4 sm:px-8 sm:pt-6">
+                <img
+                  src={images.capa}
+                  alt="Fichas do Plano Completo"
+                  width={840}
+                  height={512}
+                  loading="lazy"
+                  decoding="async"
+                  className="offer-capa-pulse h-56 w-auto max-w-[95%] object-contain sm:h-48"
+                />
+              </div>
+              <div className="px-6 pb-6 pt-3 sm:px-8 sm:pb-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
                   {completo.name}
                 </p>
-                <h3 className="mt-1 font-display text-3xl font-semibold leading-tight">
-                  {completo.title}
-                </h3>
+                <p className="mt-3 flex items-baseline gap-2">
+                  <span className="text-lg font-semibold">R$</span>
+                  <span className="font-display text-6xl font-bold leading-none">
+                    {completo.price}
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-night-muted">
+                  Pagamento único · menos de R$ 0,25 por ficha
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  {completoHighlights.map((item, index) => (
+                    <li key={item} className="flex items-center gap-3">
+                      <OfferCheck delay={index * 80} onDark />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 border-t border-gold/30 pt-4 text-sm font-medium leading-relaxed text-gold">
+                  Por R$ 10 a mais que o Essencial, os 5 bônus entram junto.
+                </p>
+                <BuyButton plan={completo} highlighted className="btn-gold mt-6">
+                  Quero o plano completo
+                </BuyButton>
               </div>
-              <img
-                src={images.capa}
-                alt=""
-                width={1280}
-                height={853}
-                loading="lazy"
-                decoding="async"
-                className="w-28 shrink-0 sm:w-40"
-              />
             </div>
-
-            <p className="mt-5 flex items-baseline gap-2">
-              <span className="text-lg font-semibold">R$</span>
-              <span className="font-display text-7xl font-bold leading-none">{completo.price}</span>
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Pagamento único · menos de R$ 0,25 por ficha
-            </p>
-            <p className="mt-4 rounded-xl bg-secondary px-4 py-3 text-sm font-medium leading-relaxed">
-              Por R$ 10 a mais que o Essencial, você leva os 5 bônus e o material completo.
-            </p>
-
-            <ul className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-              {completo.features.map((feature) => (
-                <CheckItem key={feature}>{feature}</CheckItem>
-              ))}
-            </ul>
-
-            <BuyButton plan={completo} className="btn-gold mt-8 text-lg">
-              Quero o Atlas completo + 5 bônus
-            </BuyButton>
-            <TrustRow className="mt-5 justify-center text-muted-foreground" />
           </article>
 
           <div className="space-y-6">
-            <article className="rounded-3xl border border-night-border bg-night-foreground/5 p-7">
+            <article className="relative overflow-hidden rounded-3xl border border-night-border bg-night-foreground/5 p-7">
+              <svg
+                className="pointer-events-none absolute -right-6 -top-8 size-28 text-gold/25"
+                viewBox="0 0 80 80"
+                fill="none"
+                aria-hidden
+              >
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="28"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="2 6"
+                />
+                <circle cx="40" cy="12" r="2" fill="currentColor" />
+              </svg>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
                 {essencial.name}
               </p>
@@ -658,10 +720,11 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
               </p>
               <p className="mt-2 text-sm text-night-muted">Pagamento único · sem os 5 bônus</p>
               <ul className="mt-5 space-y-3 text-sm">
-                {essencial.features.map((feature) => (
-                  <CheckItem key={feature} onDark>
-                    {feature}
-                  </CheckItem>
+                {essencial.features.map((feature, index) => (
+                  <li key={feature} className="flex items-start gap-3">
+                    <OfferCheck delay={index * 80} onDark />
+                    <span className="min-w-0">{feature}</span>
+                  </li>
                 ))}
               </ul>
               <BuyButton
@@ -672,24 +735,32 @@ function Offer({ offerRef }: { offerRef: React.RefObject<HTMLElement | null> }) 
               </BuyButton>
             </article>
 
-            <article className="flex items-start gap-4 rounded-3xl border border-night-border bg-night-foreground/5 p-6">
-              <img
-                src={images.garantia}
-                alt="Selo de garantia de 7 dias"
-                width={133}
-                height={129}
-                loading="lazy"
-                decoding="async"
-                className="w-20 shrink-0"
-              />
-              <div className="min-w-0">
-                <h3 className="font-display text-2xl font-semibold">Garantia de 7 dias</h3>
-                <p className="mt-2 text-sm leading-relaxed text-night-muted">
-                  Conheça o material com tranquilidade. Se ele não corresponder ao que foi
-                  apresentado nesta página, você pode solicitar reembolso dentro do prazo e das
-                  condições informadas no checkout.
-                </p>
+            <article className="overflow-hidden rounded-3xl border border-gold/70 bg-night p-6">
+              <div className="flex items-center gap-4">
+                <div className="offer-capa-pulse relative grid size-[4.5rem] shrink-0 place-items-center">
+                  <svg viewBox="0 0 72 72" className="absolute inset-0 size-full text-gold" fill="none" aria-hidden>
+                    <circle cx="36" cy="36" r="33" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+                    <path
+                      d="M36 14 56 21.5V36c0 12-7.2 19-20 24.5C23.2 55 16 48 16 36V21.5Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    />
+                  </svg>
+                  <span className="relative font-display text-3xl font-bold leading-none text-gold">7</span>
+                </div>
+                <h3 className="font-display text-2xl font-semibold leading-tight">
+                  Garantia
+                  <br />
+                  de 7 dias
+                </h3>
               </div>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                Você decide depois de ver
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-night-muted">
+                Conheça o material com calma. Se ele não for o que esta página descreve, peça o
+                reembolso dentro do prazo e das condições do checkout.
+              </p>
             </article>
           </div>
         </div>
@@ -709,7 +780,10 @@ function AccessSteps() {
         />
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {accessSteps.map((step, index) => (
-            <li key={step.title} className="rounded-2xl border border-border bg-card p-5 shadow-card">
+            <li
+              key={step.title}
+              className="rounded-2xl border border-border bg-card p-5 shadow-card"
+            >
               <span className="flex size-10 items-center justify-center rounded-full bg-primary font-display text-xl font-semibold text-primary-foreground">
                 {index + 1}
               </span>
@@ -729,16 +803,10 @@ function Faq() {
   return (
     <section id="duvidas" className="cv-auto bg-secondary px-5 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
-        <SectionHeading
-          eyebrow="Perguntas frequentes"
-          title="Tire suas dúvidas antes de começar"
-        />
+        <SectionHeading eyebrow="Perguntas frequentes" title="Tire suas dúvidas antes de começar" />
         <div className="mt-10 space-y-3">
           {faqs.map((faq) => (
-            <details
-              key={faq.q}
-              className="group rounded-2xl border border-border bg-card px-5"
-            >
+            <details key={faq.q} className="group rounded-2xl border border-border bg-card px-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -764,9 +832,7 @@ function FinalCta() {
           120 fichas visuais, 10 módulos, Método de Leitura em 6 Passos e 5 bônus por R${" "}
           {plans.completo.price} em pagamento único.
         </p>
-        <OfferCta className="mt-8 w-full sm:w-auto">
-          Quero meu Atlas Visual
-        </OfferCta>
+        <OfferCta className="mt-8 w-full sm:w-auto">Quero meu Atlas Visual</OfferCta>
         <TrustRow className="mt-6 justify-center text-night-muted" />
       </div>
     </section>
@@ -796,8 +862,8 @@ function Footer() {
           <p className="font-semibold text-night-foreground">Aviso importante</p>
           <p className="mt-3 leading-relaxed">
             O conteúdo apresenta conceitos da astrologia como sistema de interpretação simbólica.
-            Não substitui avaliação, orientação ou atendimento de profissionais habilitados em
-            áreas como saúde, psicologia, direito ou finanças. Não oferece previsões garantidas.
+            Não substitui avaliação, orientação ou atendimento de profissionais habilitados em áreas
+            como saúde, psicologia, direito ou finanças. Não oferece previsões garantidas.
           </p>
         </div>
       </div>
@@ -821,9 +887,7 @@ function StickyBuyBar({ visible }: { visible: boolean }) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
           <p className="truncate text-xs text-night-muted">120 fichas + 5 bônus</p>
-          <p className="font-display text-2xl font-bold leading-none">
-            R$ {plans.completo.price}
-          </p>
+          <p className="font-display text-2xl font-bold leading-none">R$ {plans.completo.price}</p>
         </div>
         <a
           href={OFFER}
@@ -870,13 +934,6 @@ export function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <p className="bg-night px-4 py-2 text-center text-xs text-night-muted sm:text-sm">
-        <FileText className="mr-1.5 inline size-4 text-gold" aria-hidden />
-        Material digital em PDF
-        <span className="mx-2 text-gold">•</span>
-        <Smartphone className="mr-1.5 inline size-4 text-gold" aria-hidden />
-        Estude no celular, tablet ou computador
-      </p>
       <Header />
       <main>
         <Hero heroRef={heroRef} />

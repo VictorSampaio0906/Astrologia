@@ -245,3 +245,159 @@
 @utility no-scrollbar {
   scrollbar-width: none;
 }
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-left {
+  animation: marquee-left 42s linear infinite;
+}
+
+.marquee-right {
+  animation: marquee-right 42s linear infinite;
+}
+
+.marquee-slow {
+  animation: marquee-left 36s linear infinite;
+}
+
+.marquee-proof {
+  animation: marquee-left 46s linear infinite;
+}
+
+@keyframes offer-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes offer-shine {
+  0% {
+    transform: translateX(-130%);
+  }
+  42%,
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes offer-nudge {
+  0%,
+  68%,
+  100% {
+    transform: translateX(0);
+  }
+  84% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes offer-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.offer-spark {
+  animation: offer-pulse 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes offer-capa-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes offer-capa-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 oklch(0.8 0.135 88 / 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px oklch(0.8 0.135 88 / 0.22));
+  }
+}
+
+.offer-capa-pulse {
+  animation:
+    offer-capa-breathe 3.6s ease-in-out infinite,
+    offer-capa-glow 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.offer-capa-glow {
+  background: radial-gradient(70% 80% at 50% 55%, oklch(0.45 0.14 300 / 0.35), transparent);
+}
+
+.offer-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.5), transparent);
+  animation: offer-shine 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.offer-nudge {
+  animation: offer-nudge 2.2s ease-in-out infinite;
+}
+
+.offer-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: offer-draw 0.55s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-left,
+  .marquee-right,
+  .marquee-slow,
+  .marquee-proof,
+  .offer-spark,
+  .offer-shine,
+  .offer-nudge,
+  .offer-capa-pulse,
+  .offer-check path {
+    animation: none;
+  }
+
+  .offer-check path {
+    stroke-dashoffset: 0;
+  }
+
+  .marquee-clone {
+    display: none;
+  }
+
+  .marquee-viewport {
+    overflow-x: auto;
+  }
+}

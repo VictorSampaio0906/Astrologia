@@ -209,63 +209,12 @@ export const bonuses = [
   },
 ];
 
-export const testimonials = [
-  {
-    quote:
-      "Eu sempre travava na hora de juntar planeta, signo e casa numa mesma frase. Com as fichas na mesa, tudo ficou muito mais simples e prático de entender.",
-    initials: "DR",
-    name: "Daniela Rocha",
-    role: "Estudante de Astrologia",
-  },
-  {
-    quote:
-      "O material é direto ao ponto e sem enrolação. Sempre que vou analisar um mapa natal, abro o PDF e consulto rapidinho o que preciso.",
-    initials: "MB",
-    name: "Mateus Barreto",
-    role: "Praticante de Astrologia",
-  },
-  {
-    quote:
-      "As linhas visuais dos aspectos e as diferenças entre as casas me salvaram. Finalmente parei de confundir significado de casa com signo!",
-    initials: "CS",
-    name: "Carolina Silveira",
-    role: "Aluna de formação",
-  },
-  {
-    quote:
-      "O roteiro de 6 passos me deu uma ordem certinha para começar. Antes eu olhava o mapa e ficava completamente perdida sem saber por onde iniciar.",
-    initials: "LF",
-    name: "Lúcia Fernandes",
-    role: "Estudante iniciante",
-  },
-  {
-    quote:
-      "Uso as fichas impressas para acompanhar meus estudos. É muito gostoso de ler, bem organizado e com explicações que qualquer um entende.",
-    initials: "AV",
-    name: "André Villaça",
-    role: "Atendimentos iniciais",
-  },
-  {
-    quote:
-      "Os 5 bônus valem demais, principalmente os flashcards para memorizar regências e símbolos. Recomendo para quem quer aprender de verdade.",
-    initials: "JP",
-    name: "Jorge Peralta",
-    role: "Estudante autônomo",
-  },
-  {
-    quote:
-      "Ter os 10 módulos organizados em um único lugar mudou meu jeito de estudar. Ficou fácil achar qualquer informação em poucos segundos.",
-    initials: "VS",
-    name: "Valentina Soares",
-    role: "Entusiasta de Astrologia",
-  },
-  {
-    quote:
-      "Achei a linguagem muito clara e acessível. Consegui tirar dúvidas antigas sobre graus, orbes e aspectos que nenhum livro explicava direito.",
-    initials: "RS",
-    name: "Ricardo Salinas",
-    role: "Praticante de leitura natal",
-  },
+export const proofShots = [
+  asset("prova-social-01"),
+  asset("prova-social-02"),
+  asset("prova-social-03"),
+  asset("prova-social-04"),
+  asset("prova-social-05"),
 ];
 
 export const accessSteps = [
