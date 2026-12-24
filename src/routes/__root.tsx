@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { META_PIXEL_NOSCRIPT_SRC, trackerSnippet } from "../lib/meta-pixel";
+import { trackerSnippet } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
@@ -117,9 +117,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <noscript>
-          <img alt="" height="1" width="1" style={{ display: "none" }} src={META_PIXEL_NOSCRIPT_SRC} />
-        </noscript>
         {children}
         <Scripts />
       </body>
