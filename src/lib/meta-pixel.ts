@@ -1,4 +1,5 @@
 export const META_PIXEL_ID = "1496750769328328";
+export const GTM_CONTAINER_ID = "GTM-K8KKPHQK";
 
 /**
  * Loads the pixel and the GV script after the page is on screen, so a slow
@@ -18,8 +19,12 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+window.dataLayer=window.dataLayer||[];
+var pvId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'pv-'+Date.now();
+window.dataLayer.push({event:'meta_page_view',event_id:pvId,meta_product:{content_name:'Atlas Visual de Mapas Astrais',content_type:'product',currency:'BRL'}});
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${'GTM-K8KKPHQK'}');
 fbq('init','${META_PIXEL_ID}');
-fbq('track','PageView');
+fbq('track','PageView',{},{eventID:pvId});
 if(window.__flushMetaPixel)window.__flushMetaPixel();
 var g=document.createElement('script');
 g.src=${JSON.stringify(gvSrc)};
@@ -96,9 +101,16 @@ function deliver(item: QueuedEvent): void {
     pending.push(item);
     return;
   }
-  track("trackSingle", META_PIXEL_ID, item.event, pixelProductParams(item.product), {
-    eventID: eventID(item.event),
+  const id = eventID(item.event);
+  const params = pixelProductParams(item.product);
+  const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({
+    event: item.event === "ViewContent" ? "meta_view_content" : "meta_initiate_checkout",
+    event_id: id,
+    meta_product: params,
   });
+  track("trackSingle", META_PIXEL_ID, item.event, params, { eventID: id });
 }
 
 export function flushMetaPixel(): void {
