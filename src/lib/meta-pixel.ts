@@ -21,7 +21,8 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 window.dataLayer=window.dataLayer||[];
 var pvId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'pv-'+Date.now();
-window.dataLayer.push({event:'meta_page_view',event_id:pvId,meta_product:{content_name:'Atlas Visual de Mapas Astrais',content_type:'product',currency:'BRL'}});
+var _c=function(n){var m=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return m?m[2]:''};var _fbclid=new URLSearchParams(location.search).get('fbclid');
+window.dataLayer.push({event:'meta_page_view',event_id:pvId,fbp:_c('_fbp'),fbc:_c('_fbc')||(_fbclid?'fb.1.'+Date.now()+'.'+_fbclid:''),meta_product:{content_name:'Atlas Visual de Mapas Astrais',content_type:'product',currency:'BRL'}});
 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${'GTM-K8KKPHQK'}');
 fbq('init','${META_PIXEL_ID}');
 fbq('track','PageView',{},{eventID:pvId});
@@ -107,6 +108,10 @@ function deliver(item: QueuedEvent): void {
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
   w.dataLayer = w.dataLayer || [];
   const vl = (window as unknown as { __vl?: { fbc?: string; fbp?: string } }).__vl || {};
+  const cookie = (n: string) => document.cookie.match(`(^|;)\\s*${n}\\s*=\\s*([^;]+)`)?.[2] || "";
+  const fbclid = new URLSearchParams(location.search).get("fbclid");
+  if (!vl.fbp) vl.fbp = cookie("_fbp");
+  if (!vl.fbc) vl.fbc = cookie("_fbc") || (fbclid ? `fb.1.${Date.now()}.${fbclid}` : "");
   w.dataLayer.push({
     event: item.event === "ViewContent" ? "meta_view_content" : "meta_initiate_checkout",
     event_id: id,
