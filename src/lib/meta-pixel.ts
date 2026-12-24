@@ -26,6 +26,7 @@ window.dataLayer.push({event:'meta_page_view',event_id:pvId,meta_product:{conten
 fbq('init','${META_PIXEL_ID}');
 fbq('track','PageView',{},{eventID:pvId});
 if(window.__flushMetaPixel)window.__flushMetaPixel();
+var tr=document.createElement('script');tr.src='https://connect.vertentelab.com/tracker.js';tr.defer=true;document.body.appendChild(tr);
 var g=document.createElement('script');
 g.src=${JSON.stringify(gvSrc)};
 g.defer=true;
@@ -105,9 +106,15 @@ function deliver(item: QueuedEvent): void {
   const params = pixelProductParams(item.product);
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
   w.dataLayer = w.dataLayer || [];
+  const vl = (window as unknown as { __vl?: { fbc?: string; fbp?: string } }).__vl || {};
   w.dataLayer.push({
     event: item.event === "ViewContent" ? "meta_view_content" : "meta_initiate_checkout",
     event_id: id,
+    value: params.value,
+    currency: params.currency,
+    content_ids: params.content_ids.join(","),
+    fbc: vl.fbc || "",
+    fbp: vl.fbp || "",
     meta_product: params,
   });
   track("trackSingle", META_PIXEL_ID, item.event, params, { eventID: id });
